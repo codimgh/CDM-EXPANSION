@@ -248,6 +248,16 @@ filter: invert(1) brightness(1.5);
 </p>
 <div class="cdm-help-progress"></div>
 </div>
+<!-- [29.11.2026, задача №39] Подсказка «Управление слайдами» — восьмая в общей
+     системе (окно 450 px, пружина, звук, автоскрытие 25 с, клик вне, Escape).
+     Первой строкой — живая строка состояния превью. -->
+<div id="cdmSlideHelpPopup" class="cdm-help-popup" style="display:none; width:450px;">
+<span class="cdm-help-live" id="cdmSlideHelpLive"></span>
+<p style="font-size:14px; font-weight:300; line-height:1.5; margin:0;">
+Пока карточка слайда открыта, превью показывает именно этот слайд и не листает - так видно, что ты печатаешь. Если открыто несколько карточек, показывается та, которую открыли последней, а если курсор стоит в поле заголовка, текста или ссылки на картинку - слайд этой карточки. Активная карточка обведена голубым. Новый слайд открывается сразу и показывается в превью. Чтобы вернуть показ, закрой карточки: когда все они закрыты, слайды снова сменяют друг друга. Перестановка и удаление слайдов закрывают карточки, поэтому показ возобновляется сам. На публичной странице блок всегда листается - пауза работает только в превью конфигуратора.
+</p>
+<div class="cdm-help-progress"></div>
+</div>
 <div class="cdm-preview-tools" id="cdmPreviewTools">
 <span class="cdm-fit-info"><span class="cdm-fit-badge" id="cdmFitBadge">—</span><i class="ph ph-question cdm-fit-help-icon" id="cdmFitHelpIcon" style="font-size:16px; vertical-align:middle; cursor:pointer; margin-left:6px;"></i></span>
 </div>
@@ -504,7 +514,7 @@ filter: invert(1) brightness(1.5);
 </div>
 </div>
 <div class="cdm-control-group">
-<label class="cdm-label" style="font-size:14px; font-weight:300; color:#333; margin-bottom:12px;">Управление слайдами</label>
+<label class="cdm-label" style="font-size:14px; font-weight:300; color:#333; margin-bottom:12px;">Управление слайдами <i class="ph ph-question cdm-slide-help-icon" style="font-size:14px; vertical-align:middle; cursor:pointer; margin-left:4px;"></i></label>
 <div id="cdmSlidesContainer"></div>
 <button id="cdmAddSlideBtn" class="cdm-add-slide-btn"><svg class="cdm-add-slide-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 2V8M2 5H8" stroke-linejoin="round"></path><path d="M12 5H15M12 22H15M18 5H18.5C20.433 5 22 6.567 22 8.5V9M22 18V18.5C22 20.433 20.433 22 18.5 22H18M9 22H8.5C6.567 22 5 20.433 5 18.5L5 18M22 12V15M5 12L5 15"></path></svg> Добавить слайд</button>
 </div>
@@ -881,6 +891,15 @@ border-radius: 6px;
 margin-bottom: 8px;
 overflow: hidden;
 }
+/* [29.11.2026, задача №39] Активная карточка — обводка фирменным голубым.
+   Класс ставят обработчики открытия карточек и фокуса в поле слайда. */
+.cdm-slide-card.cdm-slide-active {
+border-color: #4DB5FF;
+box-shadow: inset 0 0 0 1px #4DB5FF;
+}
+.cdm-slide-help-icon.cdm-help-active {
+color: #4DB5FF;
+}
 .cdm-slide-card-header {
 display: flex;
 align-items: center;
@@ -1218,6 +1237,9 @@ box-sizing: border-box;
 .cdm-master.dark-theme .desktop-mock > .cdm-fit-help-icon:hover { color: #4DB5FF; }
 /* Живые значения в подсказке (те же иконки и порядок, что были в подписи). */
 .cdm-fit-help-values { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 10px; font-size: 14px; font-weight: 400; letter-spacing: -0.5px; }
+/* [29.11.2026, задача №39] Живая строка подсказки «Управление слайдами»:
+   первая строка окна, меняется при открытии/закрытии карточек. */
+.cdm-help-live { display: block; margin: 0 0 10px; font-size: 14px; font-weight: 400; letter-spacing: -0.5px; color: #4DB5FF; }
 .cdm-fit-badge-sep { color: #9a9a9a; }
 .cdm-master.dark-theme .cdm-fit-badge-sep { color: #8a8a8a; }
 .cdm-fit-info { display: inline-flex; align-items: center; gap: 2px; }
@@ -1326,6 +1348,20 @@ animation-name: cdm-sp-zoom;
 animation-duration: var(--cdm-pv-animdur, 30s);
 animation-iteration-count: infinite;
 animation-delay: var(--cdm-pv-dl, 0s);
+}
+/* [29.11.2026, задача №39] Заморозка показа: пока открыта карточка слайда,
+   анимация выключается целиком и виден ТОЛЬКО слайд активной карточки.
+   animation-play-state не подходит: пауза застывает на произвольной
+   прозрачности (замер сессии 78), поэтому анимация снимается совсем. */
+.cdm-slider-preview.cdm-hold .cdm-sp-slide,
+.cdm-slider-preview.cdm-hold .cdm-sp-slide img {
+animation: none !important;
+}
+.cdm-slider-preview.cdm-hold .cdm-sp-slide {
+opacity: 0;
+}
+.cdm-slider-preview.cdm-hold .cdm-sp-slide.cdm-slide-current {
+opacity: 1;
 }
 .cdm-slider-preview .cdm-sp-panel {
 position: absolute;
@@ -1949,6 +1985,10 @@ return result;
 function renderSlides() {
 var container = $('#cdmSlidesContainer');
 container.empty();
+/* [29.11.2026, задача №39] Перестановка и удаление слайдов закрывают все
+   карточки и сбрасывают активность — показ возобновляется сам. */
+cdmOpenStack = [];
+cdmFocusSlideId = null;
 var len = slidesData.length;
 for (var i = 0; i < len; i++) {
 var s = slidesData[i];
@@ -1991,11 +2031,9 @@ reorderIcon +
 '</div>');
 container.append(card);
 }
-// Slide card accordion
-container.find('.cdm-slide-card-header').off('click').on('click', function(e) {
-if ($(e.target).closest('.cdm-slide-reorder-icon').length) return;
-$(this).parent('.cdm-slide-card').toggleClass('open');
-});
+// [29.11.2026, задача №39] Аккордеон карточек теперь в делегированном
+// обработчике #cdmSlidesContainer (см. cdmSyncSlideHold ниже): он же ведёт
+// стек открытых карточек и заморозку показа в превью.
 container.find('.cdm-delete-slide-btn').off('click').on('click', function(e) {
 e.stopPropagation();
 var sid = parseInt($(this).data('slide-id'), 10);
@@ -2039,8 +2077,134 @@ obj.title = card.find('.cdm-slide-title').val();
 obj.text = card.find('.cdm-slide-text').val();
 var imgVal = card.find('.cdm-slide-img').val();
 if (imgVal.trim() !== '') obj.img = imgVal;
-updateAll();
+/* [29.11.2026, задача №39] Вместо updateAll() — точечное обновление превью:
+   текст и картинка текущего слайда меняются на месте, разметка не
+   пересобирается, CSS-анимация не перезапускается (мерцания при наборе нет). */
+cdmUpdatePreviewSlideText(sid);
 });
+}
+
+/* [29.11.2026, задача №39] Заморозка показа слайдов по активной карточке.
+   Приоритет: поле в фокусе -> карточка, открытая последней -> анимация.
+   Активность «липкая»: уход фокуса (клик по ползунку или превью) её не
+   снимает; снимает только фокус в другом поле либо открытие/закрытие
+   карточек. Перестановка и удаление слайдов карточки закрывают. */
+var cdmOpenStack = [];
+var cdmFocusSlideId = null;
+
+function cdmSlideIdList() {
+return $('#cdmSlidesContainer .cdm-slide-card').map(function () {
+return parseInt($(this).data('slide-id'), 10);
+}).get();
+}
+function cdmActiveSlideId() {
+if (cdmFocusSlideId !== null && cdmOpenStack.indexOf(cdmFocusSlideId) !== -1) return cdmFocusSlideId;
+return cdmOpenStack.length ? cdmOpenStack[cdmOpenStack.length - 1] : null;
+}
+function cdmHoldIndex() {
+var sid = cdmActiveSlideId();
+if (sid === null) return -1;
+var ids = cdmSlideIdList();
+for (var i = 0; i < ids.length; i++) if (ids[i] === sid) return i;
+return -1;
+}
+function cdmSyncSlideHelpLive(holdIdx) {
+var el = document.getElementById('cdmSlideHelpLive');
+if (!el) return;
+el.textContent = (holdIdx >= 0)
+? ('Сейчас в превью: слайд ' + (holdIdx + 1) + ', показ остановлен')
+: 'Сейчас в превью: показ идёт';
+}
+/* Пересчёт «эталона» разметки превью без вставки в DOM: тем же сборщиком и с
+   теми же параметрами, что в updatePreview. */
+function cdmRecalcPreviewHtml() {
+try {
+var s = getSlideData();
+var t = parseInt(totalTime.val(), 10);
+if (t < 15) t = 15;
+cdmLastPreviewHtml = cdmBuildPreviewHtml(s, t, t / (s.length || 1));
+} catch (e) {}
+}
+/* recalcHtml = false — только для структурных действий (добавление слайда):
+   в этот момент DOM превью ещё старый, и «эталон» разметки обновлять нельзя,
+   иначе полный рендер решит, что превью уже актуально. */
+function cdmSyncSlideHold(recalcHtml) {
+var activeId = cdmActiveSlideId();
+$('#cdmSlidesContainer .cdm-slide-card').each(function () {
+var sid = parseInt($(this).data('slide-id'), 10);
+$(this).toggleClass('cdm-slide-active', sid === activeId);
+});
+$('.cdm-slide-help-icon').toggleClass('cdm-help-active', activeId !== null);
+var holdIdx = cdmHoldIndex();
+var $pv = $('#cdmLivePreview .cdm-slider-preview');
+$pv.toggleClass('cdm-hold', holdIdx !== -1);
+$pv.find('.cdm-sp-slide').each(function (idx) {
+$(this).toggleClass('cdm-slide-current', idx === holdIdx);
+});
+if (recalcHtml !== false) {
+cdmRecalcPreviewHtml();
+}
+cdmSyncSlideHelpLive(holdIdx);
+}
+/* Клик по шапке карточки: открытие кладёт слайд в стек последним, закрытие
+   убирает его. Фокус в поле сбрасывается — активность снова по стеку. */
+$('#cdmSlidesContainer').on('click', '.cdm-slide-card-header', function (e) {
+if ($(e.target).closest('.cdm-slide-reorder-icon').length) return;
+var $card = $(this).closest('.cdm-slide-card');
+var sid = parseInt($card.data('slide-id'), 10);
+var willOpen = !$card.hasClass('open');
+$card.toggleClass('open', willOpen);
+cdmFocusSlideId = null;
+var pos = cdmOpenStack.indexOf(sid);
+if (pos !== -1) cdmOpenStack.splice(pos, 1);
+if (willOpen) cdmOpenStack.push(sid);
+cdmSyncSlideHold();
+});
+/* Фокус в поле слайда делает активной ЕГО карточку (липко, blur не слушаем). */
+$('#cdmSlidesContainer').on('focusin', '.cdm-slide-title, .cdm-slide-text, .cdm-slide-img', function () {
+var sid = parseInt($(this).closest('.cdm-slide-card').data('slide-id'), 10);
+if (cdmFocusSlideId !== sid) {
+cdmFocusSlideId = sid;
+cdmSyncSlideHold();
+}
+});
+/* Точечное обновление превью при наборе текста: меняются только текстовые
+   узлы (characterData) и src картинки. Разметка не пересобирается, CSS-
+   анимация не перезапускается — мерцания при наборе нет. */
+/* Обновление текста без замены узлов: сначала правим nodeValue единственного
+   текстового узла (мутация characterData, childList = 0), textContent — только
+   как фолбэк, если внутри оказалась разметка. */
+function cdmSetTextNode(el, text) {
+if (!el) return;
+var node = el.firstChild;
+if (node && node.nodeType === 3 && el.childNodes.length === 1) {
+if (node.nodeValue !== text) node.nodeValue = text;
+return;
+}
+if (el.textContent !== text) el.textContent = text;
+}
+function cdmUpdatePreviewSlideText(sid) {
+var slides = getSlideData();
+var idx = -1;
+for (var i = 0; i < slides.length; i++) if (slides[i].id === sid) { idx = i; break; }
+var $pv = $('#cdmLivePreview .cdm-slider-preview');
+var $slide = (idx === -1) ? $() : $pv.find('.cdm-sp-slide').eq(idx);
+if (idx === -1 || !$slide.length) { updateAll(); return; }
+var s = slides[idx];
+var h5 = $slide.find('.cdm-sp-panel h5').get(0);
+var p = $slide.find('.cdm-sp-panel p').get(0);
+cdmSetTextNode(h5, s.title);
+cdmSetTextNode(p, s.text);
+var imgVal = (s.img || '').trim();
+var im = $slide.find('img').get(0);
+if (im && imgVal !== '' && im.getAttribute('src') !== imgVal) {
+im.src = imgVal;
+im.style.display = '';
+$slide.get(0).style.background = '';
+}
+cdmRecalcPreviewHtml();
+finalCode = generateFinalCode();
+cdmSyncSlideHold();
 }
 
 $('#cdmAddSlideBtn').on('click', function() {
@@ -2048,8 +2212,14 @@ var newId = slideIdCounter++;
 slidesData.push({ id: newId, title: 'Новый слайд', text: 'Текст нового слайда', img: NEW_SLIDE_DEFAULT_IMG });
 renderSlides();
 bindSlideInputs();
-$('#cdmSlidesContainer .cdm-slide-card:last').addClass('open');
+var $lastCard = $('#cdmSlidesContainer .cdm-slide-card:last');
+$lastCard.addClass('open');
+/* [29.11.2026, задача №39] Добавленный слайд открыт и сразу активен:
+   показ встаёт на него. recalcHtml=false — DOM превью ещё старый. */
+cdmOpenStack = [parseInt($lastCard.data('slide-id'), 10)];
+cdmFocusSlideId = null;
 updateAll();
+cdmSyncSlideHold(false);
 });
 
 function updateRangeDisplays() {
@@ -2112,6 +2282,66 @@ if (n > 120) n = 120;
 return n;
 }
 
+/* [29.11.2026, задача №39] Сборка разметки превью отделена от её применения:
+   набор текста в карточке обновляет превью точечно и только пересчитывает
+   «эталон» разметки этим же кодом — без container.html() и без перезапуска
+   анимации. */
+function cdmBuildPreviewHtml(cdmSlides, cdmTotalSec, cdmDelayStep) {
+var slides = cdmSlides;
+var slideCount = slides.length;
+if (slideCount < 1) slideCount = 1;
+var totalSec = cdmTotalSec;
+var delayStep = cdmDelayStep;
+
+/* [29.11.2026, задача №39] Если открыта карточка слайда — разметка превью
+   собирается сразу замороженной: класс cdm-hold на контейнере и
+   cdm-slide-current у нужного слайда. Тогда после container.html() нет кадра
+   с крутящимся первым слайдом. */
+var cdmHoldIdx = cdmHoldIndex();
+var slidesHtml = '';
+for (var i = 0; i < slideCount; i++) {
+var s = slides[i] || { title: 'Заголовок ' + (i+1), text: '', img: '' };
+var slideCls = (i === cdmHoldIdx) ? 'cdm-sp-slide cdm-slide-current' : 'cdm-sp-slide';
+/* [02.11.2026, задача №16-9] ПЕРВЫЙ СЛАЙД ВИДЕН СРАЗУ.
+   В keyframes cdm-sp-slideanim на 0% прозрачность 0, на 10% — 1. Без сдвига
+   первые 10% цикла (при 15 с это 1,5 с) ВСЕ слайды полностью прозрачны: сразу
+   после снятия заглушки «Загрузка конфигуратора» пользователь видел пустую
+   область, а затем «проявление» картинки — это и воспринималось как мигание.
+   Сдвигаем фазу на -10% цикла: первый слайд полностью виден с первого кадра,
+   далее окна слайдов идут подряд без разрывов. */
+var delay = (i * delayStep) - (totalSec * 0.1);
+var animDur = totalSec + 's';
+// [20.10.2026, задача №14] Защита от висящих картинок: если хостинг недоступен,
+// слайд получает нейтральный фон-заглушку вместо долгого ожидания таймаута.
+var imgSrcP = s.img || '';
+var imgOnerr = 'this.onerror=null;this.style.display="none";this.closest(".cdm-sp-slide").style.background="#ececec";';
+slidesHtml += '<div class="' + slideCls + '">' +
+'<img src="' + escapeHtml(imgSrcP) + '" alt="" onerror="' + imgOnerr + '">' +
+'<div class="cdm-sp-panel" style="width:auto;">' +
+'<h5>' + escapeHtml(s.title) + '</h5>' +
+'<p>' + escapeHtml(s.text) + '</p>' +
+'</div>' +
+'</div>';
+}
+
+var contentHtml = '<div class="cdm-slider-preview' + (cdmHoldIdx !== -1 ? ' cdm-hold' : '') + '" style="width:100%;">' + slidesHtml + '</div>';
+
+var finalHtml = '';
+if (previewMode === 'desktop') {
+if (wideWidth) {
+var wideMax = wideWidth;
+finalHtml = '<div class="cdm-preview-scaler"><div class="desktop-mock" style="width:100%;margin:0 auto;">' + CDM_FIT_HELP_BTN + '<div class="desktop-screen cdm-fit-screen"><div class="cdm-content-wrapper cdm-content-wrapper-wide" style="width:' + wideMax + 'px; max-width:' + wideMax + 'px; margin:0 auto;">' + contentHtml + '</div></div></div></div>';
+} else {
+var deskW = (typeof desktopWidth === 'number' && desktopWidth > 0) ? desktopWidth : 0;
+var deskStyle = deskW ? ('width:' + deskW + 'px; max-width:' + deskW + 'px; margin:0 auto;') : 'width:100%; margin:0 auto;';
+finalHtml = '<div class="cdm-preview-scaler"><div class="desktop-mock" style="width:100%;margin:0 auto;">' + CDM_FIT_HELP_BTN + '<div class="desktop-screen cdm-fit-screen"><div class="cdm-content-wrapper" style="' + deskStyle + '">' + contentHtml + '</div></div></div></div>';
+}
+} else {
+finalHtml = '<div class="cdm-preview-scaler"><div class="phone-mock"><div class="display-mock"><div class="cdm-content-wrapper" style="width:100%; margin:0 auto;">' + contentHtml + '</div></div></div></div>';
+}
+return finalHtml;
+}
+
 function updatePreview() {
 var container = $('#cdmLivePreview');
 // [02.11.2026, задача №16-8] container.empty() здесь убран: ниже решается,
@@ -2160,47 +2390,8 @@ var panelRadius = useMobile ? mobilePanelRadius.val() + 'px' : desktopPanelRadiu
 var totalSec = parseInt(totalTime.val(), 10);
 if (totalSec < 15) totalSec = 15;
 var delayStep = totalSec / slideCount;
-
-var slidesHtml = '';
-for (var i = 0; i < slideCount; i++) {
-var s = slides[i] || { title: 'Заголовок ' + (i+1), text: '', img: '' };
-/* [02.11.2026, задача №16-9] ПЕРВЫЙ СЛАЙД ВИДЕН СРАЗУ.
-   В keyframes cdm-sp-slideanim на 0% прозрачность 0, на 10% — 1. Без сдвига
-   первые 10% цикла (при 15 с это 1,5 с) ВСЕ слайды полностью прозрачны: сразу
-   после снятия заглушки «Загрузка конфигуратора» пользователь видел пустую
-   область, а затем «проявление» картинки — это и воспринималось как мигание.
-   Сдвигаем фазу на -10% цикла: первый слайд полностью виден с первого кадра,
-   далее окна слайдов идут подряд без разрывов. */
-var delay = (i * delayStep) - (totalSec * 0.1);
 var animDur = totalSec + 's';
-// [20.10.2026, задача №14] Защита от висящих картинок: если хостинг недоступен,
-// слайд получает нейтральный фон-заглушку вместо долгого ожидания таймаута.
-var imgSrcP = s.img || '';
-var imgOnerr = 'this.onerror=null;this.style.display="none";this.closest(".cdm-sp-slide").style.background="#ececec";';
-slidesHtml += '<div class="cdm-sp-slide">' +
-'<img src="' + escapeHtml(imgSrcP) + '" alt="" onerror="' + imgOnerr + '">' +
-'<div class="cdm-sp-panel" style="width:auto;">' +
-'<h5>' + escapeHtml(s.title) + '</h5>' +
-'<p>' + escapeHtml(s.text) + '</p>' +
-'</div>' +
-'</div>';
-}
-
-var contentHtml = '<div class="cdm-slider-preview" style="width:100%;">' + slidesHtml + '</div>';
-
-var finalHtml = '';
-if (previewMode === 'desktop') {
-if (wideWidth) {
-var wideMax = wideWidth;
-finalHtml = '<div class="cdm-preview-scaler"><div class="desktop-mock" style="width:100%;margin:0 auto;">' + CDM_FIT_HELP_BTN + '<div class="desktop-screen cdm-fit-screen"><div class="cdm-content-wrapper cdm-content-wrapper-wide" style="width:' + wideMax + 'px; max-width:' + wideMax + 'px; margin:0 auto;">' + contentHtml + '</div></div></div></div>';
-} else {
-var deskW = (typeof desktopWidth === 'number' && desktopWidth > 0) ? desktopWidth : 0;
-var deskStyle = deskW ? ('width:' + deskW + 'px; max-width:' + deskW + 'px; margin:0 auto;') : 'width:100%; margin:0 auto;';
-finalHtml = '<div class="cdm-preview-scaler"><div class="desktop-mock" style="width:100%;margin:0 auto;">' + CDM_FIT_HELP_BTN + '<div class="desktop-screen cdm-fit-screen"><div class="cdm-content-wrapper" style="' + deskStyle + '">' + contentHtml + '</div></div></div></div>';
-}
-} else {
-finalHtml = '<div class="cdm-preview-scaler"><div class="phone-mock"><div class="display-mock"><div class="cdm-content-wrapper" style="width:100%; margin:0 auto;">' + contentHtml + '</div></div></div></div>';
-}
+var finalHtml = cdmBuildPreviewHtml(slides, totalSec, delayStep);
 /* [02.11.2026, задача №16-8] ГЛАВНОЕ ИСПРАВЛЕНИЕ МИГАНИЯ.
    (1) Если разметка превью НЕ изменилась — вообще не трогаем DOM. Любой лишний
    рендер (resize при анимации ширины модалки, повторная инициализация) раньше
@@ -2306,6 +2497,9 @@ var mockMobile = container.find('.phone-mock');
 // [1.70/задача№6] Контрольные точки мобильного превью удалены — ничего не добавляем.
 }
 requestAnimationFrame(cdmApplyPreviewScale);
+/* [29.11.2026, задача №39] После пересборки превью заморозка должна стоять
+   на месте: классы на карточках, иконке «?» и живой строке подсказки. */
+cdmSyncSlideHold();
 }
 
 /* [20.11.2026, задача №22] FIT-МАСШТАБ ПРЕВЬЮ.
@@ -3537,7 +3731,7 @@ cdmHelpSound();
 }
 
 function cdmHideAllHelp(exceptId) {
-$('#cdmFontHelpPopup, #cdmImgHelpPopup, #cdmWidthHelpPopup, #cdmWideHelpPopup, #cdmFitHelpPopup, #cdmMarginHelpPopup, #cdmHeightHelpPopup').each(function() {
+$('#cdmFontHelpPopup, #cdmImgHelpPopup, #cdmWidthHelpPopup, #cdmWideHelpPopup, #cdmFitHelpPopup, #cdmMarginHelpPopup, #cdmHeightHelpPopup, #cdmSlideHelpPopup').each(function() {
   if (this.id !== exceptId && this.style.display !== 'none') cdmHideHelp($(this));
 });
 }
@@ -3549,7 +3743,8 @@ var CDM_HELP_MAP = [
 { sel: '.cdm-wide-help-icon', popup: '#cdmWideHelpPopup' },
 { sel: '.cdm-fit-help-icon', popup: '#cdmFitHelpPopup' },
 { sel: '.cdm-margin-help-icon', popup: '#cdmMarginHelpPopup' },
-{ sel: '.cdm-height-help-icon', popup: '#cdmHeightHelpPopup' }
+{ sel: '.cdm-height-help-icon', popup: '#cdmHeightHelpPopup' },
+{ sel: '.cdm-slide-help-icon', popup: '#cdmSlideHelpPopup' }
 ];
 $(document).on('click', CDM_HELP_MAP.map(function (m) { return m.sel; }).join(','), function (e) {
 e.stopPropagation();
@@ -3584,8 +3779,8 @@ function cdmScheduleHelpAutoClose($pop) {
 }
 
 $(document).on('click', function(e) {
-if ($(e.target).closest('#cdmFontHelpPopup').length || $(e.target).closest('#cdmImgHelpPopup').length || $(e.target).closest('#cdmWidthHelpPopup').length || $(e.target).closest('#cdmWideHelpPopup').length || $(e.target).closest('#cdmFitHelpPopup').length || $(e.target).closest('#cdmMarginHelpPopup').length || $(e.target).closest('#cdmHeightHelpPopup').length) return;
-if ($(e.target).closest('.cdm-img-help-icon, .cdm-width-help-icon, #cdmFontHelpIcon, .cdm-fit-help-icon, .cdm-margin-help-icon, .cdm-height-help-icon').length) return;
+if ($(e.target).closest('#cdmFontHelpPopup').length || $(e.target).closest('#cdmImgHelpPopup').length || $(e.target).closest('#cdmWidthHelpPopup').length || $(e.target).closest('#cdmWideHelpPopup').length || $(e.target).closest('#cdmFitHelpPopup').length || $(e.target).closest('#cdmMarginHelpPopup').length || $(e.target).closest('#cdmHeightHelpPopup').length || $(e.target).closest('#cdmSlideHelpPopup').length) return;
+if ($(e.target).closest('.cdm-img-help-icon, .cdm-width-help-icon, #cdmFontHelpIcon, .cdm-fit-help-icon, .cdm-margin-help-icon, .cdm-height-help-icon, .cdm-slide-help-icon').length) return;
 cdmHideAllHelp();
 });
 

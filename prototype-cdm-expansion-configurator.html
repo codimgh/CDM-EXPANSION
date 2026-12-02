@@ -2803,10 +2803,15 @@ var wideScript = wideMax ? '<script>\n(function(){try{var el=document.querySelec
    Скрипт измеряет фактические отступы (тема/страница могут отличаться) и
    ставит переменные --cdm-pull-l/-r/-t; верхний pull учитывается, только
    если перед блоком нет видимого контента. */
+/* [02.12.2026] Пересчёт при позднем layout: страница может применить поля
+   контейнера уже после первого измерения (холодный заход). Поэтому, кроме
+   серии повторов, слушаем ResizeObserver на предках и MutationObserver на
+   style/class — тогда отступ уходит сразу, без обновления страницы. */
 var fullBleedScript = (mobFullH || deskFullH) ? '<script>\n' +
 '(function(){try{' +
 'var el=document.querySelector(".cdm-' + suffix + '-1");if(!el)return;' +
 'var set=function(n,v){el.style.setProperty(n,v);};' +
+'var last="";' +
 'var apply=function(){' +
 'set("--cdm-pull-l","0px");set("--cdm-pull-r","0px");set("--cdm-pull-t","0px");' +
 'var r=el.getBoundingClientRect();' +
@@ -2817,11 +2822,18 @@ var fullBleedScript = (mobFullH || deskFullH) ? '<script>\n' +
 'var first=true;var n=el;' +
 'while(n&&n!==document.body){var p=n.previousElementSibling;while(p){if(p.getBoundingClientRect().height>0){first=false;break;}p=p.previousElementSibling;}if(!first){break;}n=n.parentElement;}' +
 'var t=first?Math.max(0,Math.round(r.top-mt)):0;' +
+'var sig=l+"/"+rr+"/"+t;' +
+'if(sig===last){set("--cdm-pull-l",l+"px");set("--cdm-pull-r",rr+"px");set("--cdm-pull-t",t+"px");return;}' +
+'last=sig;' +
 'set("--cdm-pull-l",l+"px");set("--cdm-pull-r",rr+"px");set("--cdm-pull-t",t+"px");' +
 '};' +
-'apply();requestAnimationFrame(apply);' +
-'var i=0;var tm=setInterval(function(){apply();if(++i>20){clearInterval(tm);}},100);' +
-'window.addEventListener("resize",apply);window.addEventListener("load",apply);' +
+'var schedule=function(){if(window.requestAnimationFrame){requestAnimationFrame(function(){apply();});}else{setTimeout(apply,0);}};' +
+'apply();schedule();' +
+'var i=0;var tm=setInterval(function(){apply();if(++i>60){clearInterval(tm);}},250);' +
+'window.addEventListener("resize",apply);window.addEventListener("load",apply);window.addEventListener("pageshow",apply);' +
+'document.addEventListener("DOMContentLoaded",apply);document.addEventListener("readystatechange",apply);' +
+'if(window.ResizeObserver){var ro=new ResizeObserver(schedule);var a=el;while(a&&a!==document.documentElement){ro.observe(a);a=a.parentElement;}ro.observe(document.documentElement);}' +
+'if(window.MutationObserver){var mo=new MutationObserver(schedule);var b=el.parentElement;while(b&&b!==document.body){mo.observe(b,{attributes:true,attributeFilter:["style","class"]});b=b.parentElement;}}' +
 '}catch(e){}})();\n' +
 '<\/script>\n' : '';
 

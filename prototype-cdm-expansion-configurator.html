@@ -2798,6 +2798,33 @@ blockMargin = 'margin-left: calc(50% - ' + wideW + ' / 2);\n';
 }
 var wideScript = wideMax ? '<script>\n(function(){try{var el=document.querySelector(".cdm-' + suffix + '-1");if(!el)return;var setVw=function(){el.style.setProperty(\"--cdm-vw\",document.documentElement.clientWidth+\"px\");};setVw();requestAnimationFrame(setVw);var vwTries=0;var vwTimer=setInterval(function(){setVw();if(++vwTries>20){clearInterval(vwTimer);}},100);window.addEventListener(\"resize\",setVw);window.addEventListener(\"load\",setVw);var n=el.parentElement;while(n&&n!==document.body){var cs=getComputedStyle(n);if(cs.overflowX==="hidden"||cs.overflow==="hidden"){n.style.overflowX="visible";n.style.overflow="visible";}n=n.parentElement;}var d=document.documentElement;var b=document.body;if(d){d.style.overflowX="visible";d.style.overflow="visible";}if(b){b.style.overflowX="visible";b.style.overflow="visible";}}catch(e){}})();\n<\/script>\n' : '';
 
+/* [02.12.2026] Полный вылет на мобильных в режиме «Блок на всю высоту экрана»:
+   убираем боковые поля контейнера Taplink и верхний отступ страницы.
+   Скрипт измеряет фактические отступы (тема/страница могут отличаться) и
+   ставит переменные --cdm-pull-l/-r/-t; верхний pull учитывается, только
+   если перед блоком нет видимого контента. */
+var fullBleedScript = mobFullH ? '<script>\n' +
+'(function(){try{' +
+'var el=document.querySelector(".cdm-' + suffix + '-1");if(!el)return;' +
+'var set=function(n,v){el.style.setProperty(n,v);};' +
+'var apply=function(){' +
+'set("--cdm-pull-l","0px");set("--cdm-pull-r","0px");set("--cdm-pull-t","0px");' +
+'var r=el.getBoundingClientRect();' +
+'var mt=parseFloat(getComputedStyle(el).marginTop)||0;' +
+'var cw=document.documentElement.clientWidth||window.innerWidth;' +
+'var l=Math.max(0,Math.round(r.left));' +
+'var rr=Math.max(0,Math.round(cw-r.right));' +
+'var first=true;var n=el;' +
+'while(n&&n!==document.body){var p=n.previousElementSibling;while(p){if(p.getBoundingClientRect().height>0){first=false;break;}p=p.previousElementSibling;}if(!first){break;}n=n.parentElement;}' +
+'var t=first?Math.max(0,Math.round(r.top-mt)):0;' +
+'set("--cdm-pull-l",l+"px");set("--cdm-pull-r",rr+"px");set("--cdm-pull-t",t+"px");' +
+'};' +
+'apply();requestAnimationFrame(apply);' +
+'var i=0;var tm=setInterval(function(){apply();if(++i>20){clearInterval(tm);}},100);' +
+'window.addEventListener("resize",apply);window.addEventListener("load",apply);' +
+'}catch(e){}})();\n' +
+'<\/script>\n' : '';
+
 var code = '<div class="cdm-' + suffix + '-1">\n' +
 slidesHtml +
 '</div>\n' +
@@ -2920,9 +2947,14 @@ animDelaysCss +
 '}\n' +
 '@media screen and (max-width: 440px) {\n' +
 '.cdm-' + suffix + '-1 {\n' +
-'width: 100% !important;\n' +
-'max-width: 100% !important;\n' +
-'margin-left: 0 !important;\n' +
+(mobFullH
+  ? 'width: calc(100% + var(--cdm-pull-l, 0px) + var(--cdm-pull-r, 0px)) !important;\n' +
+    'max-width: none !important;\n' +
+    'margin-left: calc(-1 * var(--cdm-pull-l, 0px)) !important;\n' +
+    'margin-right: calc(-1 * var(--cdm-pull-r, 0px)) !important;\n'
+  : 'width: 100% !important;\n' +
+    'max-width: 100% !important;\n' +
+    'margin-left: 0 !important;\n') +
 (mobFullH
   ? 'height: 100vh !important;\n' +
     /* 100svh — «малая» высота окна: стабильна, пока адресная строка
@@ -2932,7 +2964,9 @@ animDelaysCss +
   : 'height: ' + mobH + 'px !important;\n') +
 'border-width: ' + mobBW + 'px;\n' +
 'border-color: ' + borderRgba + ';\n' +
-'margin-top: ' + mobBlockMT + 'px;\n' +
+(mobFullH
+  ? 'margin-top: calc(' + mobBlockMT + 'px - var(--cdm-pull-t, 0px)) !important;\n'
+  : 'margin-top: ' + mobBlockMT + 'px;\n') +
 'margin-bottom: ' + mobBlockMB + 'px;\n' +
 '}\n' +
 '.cdm-' + suffix + '-3 {\n' +
@@ -2959,9 +2993,14 @@ animDelaysCss +
 '}\n' +
 '@media (max-width: 400px) {\n' +
 '.cdm-' + suffix + '-1 {\n' +
-'width: 100% !important;\n' +
-'max-width: 100% !important;\n' +
-'margin-left: 0 !important;\n' +
+(mobFullH
+  ? 'width: calc(100% + var(--cdm-pull-l, 0px) + var(--cdm-pull-r, 0px)) !important;\n' +
+    'max-width: none !important;\n' +
+    'margin-left: calc(-1 * var(--cdm-pull-l, 0px)) !important;\n' +
+    'margin-right: calc(-1 * var(--cdm-pull-r, 0px)) !important;\n'
+  : 'width: 100% !important;\n' +
+    'max-width: 100% !important;\n' +
+    'margin-left: 0 !important;\n') +
 (mobFullH
   ? 'height: 100vh !important;\n' +
     /* 100svh — «малая» высота окна: стабильна, пока адресная строка
@@ -2970,14 +3009,17 @@ animDelaysCss +
     'height: 100svh !important;\n'
   : 'height: ' + mobH + 'px !important;\n') +
 /* [21.11.2026] Прежний базовый отступ 8% сохранён; выбранный отступ его
-   заменяет, только если он больше (max). */
-'margin-top: max(8%, ' + mobBlockMT + 'px);\n' +
+   заменяет, только если он больше (max). В режиме полной высоты базовый
+   8% не нужен — блок выравнивается по верху. */
+(mobFullH
+  ? 'margin-top: calc(' + mobBlockMT + 'px - var(--cdm-pull-t, 0px)) !important;\n'
+  : 'margin-top: max(8%, ' + mobBlockMT + 'px);\n') +
 'margin-bottom: ' + mobBlockMB + 'px;\n' +
 '}\n' +
 '}\n' +
 fontCssExtra +
 '</style>\n' +
-wideScript;
+wideScript + fullBleedScript;
 
 return (fontLinkHtml + code).replace(/\n/g, '');
 }

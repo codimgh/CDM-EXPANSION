@@ -851,7 +851,7 @@ flex: 1;
 height: 2px;
 -webkit-appearance: none;
 appearance: none;
-background: rgba(16, 17, 20, 0.1) !important;
+background: linear-gradient(to right, #4DB5FF 0 var(--cdm-fill, 0px), var(--cdm-range-track, rgba(16, 17, 20, 0.1)) var(--cdm-fill, 0px)) !important;
 border-radius: 3px;
 margin: 0;
 outline: none;
@@ -1199,7 +1199,7 @@ font-weight: 400;
 .cdm-master.dark-theme .cdm-toggle-track { background: #555; }
 .cdm-master.dark-theme .cdm-toggle-input:checked + .cdm-toggle-track { background: #4DB5FF; }
 .cdm-master.dark-theme .cdm-toggle-text { color: #e0e0e0; }
-.cdm-range { width: 100%; height: 2px; -webkit-appearance: none; appearance: none; background: rgba(16, 17, 20, 0.1) !important; border-radius: 3px; outline: none; margin-top: 3px; }
+.cdm-range { width: 100%; height: 2px; -webkit-appearance: none; appearance: none; background: linear-gradient(to right, #4DB5FF 0 var(--cdm-fill, 0px), var(--cdm-range-track, rgba(16, 17, 20, 0.1)) var(--cdm-fill, 0px)) !important; border-radius: 3px; outline: none; margin-top: 3px; }
 .cdm-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; background: #4DB5FF !important; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #4DB5FF; }
 .cdm-range::-moz-range-thumb { width: 12px; height: 12px; background: #4DB5FF !important; border-radius: 50%; cursor: pointer; border: 2px solid #fff; box-shadow: 0 0 0 1px #4DB5FF; }
 .cdm-device-icon { transition: all 0.2s; cursor: pointer; }
@@ -1458,7 +1458,7 @@ background: transparent;
 background: transparent;
 }
 .cdm-master.dark-theme .cdm-range {
-background: rgba(255, 255, 255, 0.12) !important;
+--cdm-range-track: rgba(255, 255, 255, 0.12);
 }
 .cdm-master.dark-theme .cdm-range::-webkit-slider-thumb {
 background: #4DB5FF !important;
@@ -1495,7 +1495,7 @@ color: #ddd !important;
 border: 1px solid #55555552;
 }
 .cdm-master.dark-theme .cdm-opacity-row .cdm-opacity-range {
-background: rgba(255, 255, 255, 0.12) !important;
+--cdm-range-track: rgba(255, 255, 255, 0.12);
 }
 .cdm-master.dark-theme .cdm-opacity-row .cdm-opacity-range::-webkit-slider-thumb {
 background: #4DB5FF !important;
@@ -3116,6 +3116,36 @@ slides: slides
 };
 }
 
+// [02.12.2026] Заливка левой части ползунков до точки (фирменный голубой).
+// Точка 12 px вместе с белой окантовкой (замер стенда 02.12.2026: центр ходит от 6 px до W-6 px).
+function cdmRangeFillPx(el) {
+var w = el.clientWidth || 0;
+var min = parseFloat(el.min), max = parseFloat(el.max), v = parseFloat(el.value);
+if (!isFinite(min)) min = 0;
+if (!isFinite(max) || max <= min) return 0;
+if (!isFinite(v)) v = min;
+var p = (v - min) / (max - min);
+p = Math.max(0, Math.min(1, p));
+var thumb = 12;
+return Math.round((thumb / 2 + p * Math.max(0, w - thumb)) * 100) / 100;
+}
+function cdmSyncRangeFill(el) {
+if (!el || el.type !== 'range') return;
+el.style.setProperty('--cdm-fill', cdmRangeFillPx(el) + 'px');
+}
+function cdmSyncAllRangeFills() {
+var list = document.querySelectorAll('input[type="range"]');
+for (var i = 0; i < list.length; i++) cdmSyncRangeFill(list[i]);
+}
+$(document).on('input change', 'input[type="range"]', function () { cdmSyncRangeFill(this); });
+(function () {
+var cdmFillResizeTimer = null;
+window.addEventListener('resize', function () {
+if (cdmFillResizeTimer) clearTimeout(cdmFillResizeTimer);
+cdmFillResizeTimer = setTimeout(cdmSyncAllRangeFills, 100);
+});
+})();
+
 function applySettings(s) {
 if (!s) return;
 if (s.sliderRadius !== undefined) sliderRadius.val(s.sliderRadius);
@@ -3222,6 +3252,7 @@ setWideWidth(s.wideWidth);
 setWideWidth(0);
 }
 updateAll();
+cdmSyncAllRangeFills();
 }
 
 function getDefaultSettings() {
@@ -3427,6 +3458,7 @@ $('#cdmMobileTitleAlign').find('.cdm-select-option[data-value="left"]').click();
 $('#cdmMobileTextAlign').find('.cdm-select-option[data-value="left"]').click();
 
 updateAll();
+cdmSyncAllRangeFills();
 }
 
 // [1.72] Кнопки «Сбросить настройки»/«Применить» перенесены из фрейма в модалку Taplink,
@@ -3955,6 +3987,7 @@ zoomScale.on('input', updatePreviewAnimStyle);
 
 renderSlides();
 bindSlideInputs();
+cdmSyncAllRangeFills();
 /* [1.88.3, задача №15-2] ПЕРВЫЙ РЕНДЕР ПРЕВЬЮ — ТОЛЬКО ПОСЛЕ НАСТРОЕК (cdm-init).
    Раньше здесь сразу шёл updateAll(): при открытии конфигуратора превью строилось
    ДВАЖДЫ — сначала с дефолтами, затем ещё раз внутри applySettings после cdm-init.

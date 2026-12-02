@@ -2835,6 +2835,7 @@ var fullBleedScript = (mobFullH || deskFullH) ? '<script>\n' +
 'set("--cdm-pull-l","0px");set("--cdm-pull-r","0px");set("--cdm-pull-t","0px");' +
 'var r=el.getBoundingClientRect();' +
 'var sy=window.pageYOffset||document.documentElement.scrollTop||0;' +
+'var sp=el.parentElement;while(sp&&sp!==document.body&&sp!==document.documentElement){if(sp.scrollTop)sy+=sp.scrollTop;sp=sp.parentElement;}' +
 'var mt=parseFloat(getComputedStyle(el).marginTop)||0;' +
 'var cw=document.documentElement.clientWidth||window.innerWidth;' +
 'var l=Math.max(0,Math.round(r.left));' +

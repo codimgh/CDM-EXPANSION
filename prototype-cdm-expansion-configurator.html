@@ -239,12 +239,11 @@ filter: invert(1) brightness(1.5);
 </p>
 <div class="cdm-help-progress"></div>
 </div>
-<!-- [28.11.2026] Подсказка режима «Блок на всю высоту экрана» (окно 450 px).
-     Текст владельца; поправлена только пунктуация: «браузера: без пустого…» →
-     «браузера - без пустого…» и «Если нужно чтобы» → «Если нужно, чтобы». -->
-<div id="cdmHeightHelpPopup" class="cdm-help-popup" style="display:none; width:450px;">
+<!-- [02.12.2026] Подсказка режима «Использовать блок как первый экран»
+     (окно 480 px). Текст владельца. -->
+<div id="cdmHeightHelpPopup" class="cdm-help-popup" style="display:none; width:480px;">
 <p style="font-size:14px; font-weight:300; line-height:1.5; margin:0;">
-Включай настройку, если нужно использовать блок как первый экран сайта. Высота блока подстраивается под окно устройства посетителя сайта: на десктопе - блок займёт всю высоту окна браузера - без пустого места снизу на больших мониторах и без обрезки на невысоких ноутбуках - подбирать пиксели под каждый экран не нужно. На телефоне - блок займёт видимую часть экрана. Пока режим включён, ползунок настройки высоты не действует. Если нужно, чтобы блок был именно первым экраном, поставь «Внешние отступы блока → Сверху» равным 0.
+Включи настройку, если нужно использовать блок как первый экран сайта, тогда высота блока подстроится под высоту окна браузера устройства посетителя сайта: на десктопе - блок займёт всю высоту окна без пустого места снизу на больших мониторах и без обрезки на невысоких экранах ноутбуках. На телефоне - блок займёт всю видимую часть экрана по высоте. Пока режим «первого экрана» включён, ползунок настройки высоты для блока не работает, а настройка «Внешние отступы блока» неактивна.
 </p>
 <div class="cdm-help-progress"></div>
 </div>
@@ -528,7 +527,7 @@ filter: invert(1) brightness(1.5);
 </div>
 <!-- [28.11.2026] Режим «блок на всю высоту экрана»: height:100vh вместо фиксированных px.
      Иконка «?» стоит ВНЕ label — иначе клик по ней переключал бы чекбокс. -->
-<div class="cdm-toggle-row"><label class="cdm-toggle-main" for="cdmDesktopFullHeight"><input type="checkbox" id="cdmDesktopFullHeight" class="cdm-toggle-input"><span class="cdm-toggle-track"><span class="cdm-toggle-thumb"></span></span><span class="cdm-toggle-text">Блок на всю высоту экрана</span></label><i class="ph ph-question cdm-height-help-icon" style="font-size:14px; vertical-align:middle; cursor:pointer; margin-left:4px;"></i></div>
+<div class="cdm-toggle-row"><label class="cdm-toggle-main" for="cdmDesktopFullHeight"><input type="checkbox" id="cdmDesktopFullHeight" class="cdm-toggle-input"><span class="cdm-toggle-track"><span class="cdm-toggle-thumb"></span></span><span class="cdm-toggle-text">Использовать блок как первый экран</span></label><i class="ph ph-question cdm-height-help-icon" style="font-size:14px; vertical-align:middle; cursor:pointer; margin-left:4px;"></i></div>
 </div>
 <div class="cdm-control-group">
 <label class="cdm-label cdm-label-range">Размер шрифта заголовка <span class="cdm-label-value"><span id="desktopTitleSizeVal">22</span>px</span></label>
@@ -629,7 +628,7 @@ filter: invert(1) brightness(1.5);
 <input type="range" id="cdmDesktopPanelRadius" class="cdm-range" min="0" max="30" value="0" step="1">
 </div>
 </div>
-<div class="cdm-control-group">
+<div class="cdm-control-group cdm-block-margin-group" id="cdmDesktopBlockMarginGroup">
 <label class="cdm-label">Внешние отступы блока (px) <i class="ph ph-question cdm-margin-help-icon" style="font-size:14px; vertical-align:middle; cursor:pointer; margin-left:4px;"></i></label>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
 <div><input type="number" id="cdmDesktopBlockMarginTop" class="cdm-input" value="0" min="0" max="120" style="width:100%;"> <span class="cdm-mini-label">Сверху</span></div>
@@ -648,7 +647,7 @@ filter: invert(1) brightness(1.5);
 </div>
 <!-- [28.11.2026] Мобильные: 100svh (малая высота окна) + фолбэк 100vh — блок
      не прыгает при скрытии адресной строки в мобильных браузерах. -->
-<div class="cdm-toggle-row"><label class="cdm-toggle-main" for="cdmMobileFullHeight"><input type="checkbox" id="cdmMobileFullHeight" class="cdm-toggle-input"><span class="cdm-toggle-track"><span class="cdm-toggle-thumb"></span></span><span class="cdm-toggle-text">Блок на всю высоту экрана</span></label><i class="ph ph-question cdm-height-help-icon" style="font-size:14px; vertical-align:middle; cursor:pointer; margin-left:4px;"></i></div>
+<div class="cdm-toggle-row"><label class="cdm-toggle-main" for="cdmMobileFullHeight"><input type="checkbox" id="cdmMobileFullHeight" class="cdm-toggle-input"><span class="cdm-toggle-track"><span class="cdm-toggle-thumb"></span></span><span class="cdm-toggle-text">Использовать блок как первый экран</span></label><i class="ph ph-question cdm-height-help-icon" style="font-size:14px; vertical-align:middle; cursor:pointer; margin-left:4px;"></i></div>
 </div>
 <div class="cdm-control-group">
 <label class="cdm-label cdm-label-range">Размер шрифта заголовка <span class="cdm-label-value"><span id="mobileTitleSizeVal">16</span>px</span></label>
@@ -750,7 +749,7 @@ filter: invert(1) brightness(1.5);
 <input type="range" id="cdmMobilePanelRadius" class="cdm-range" min="0" max="30" value="0" step="1">
 </div>
 </div>
-<div class="cdm-control-group">
+<div class="cdm-control-group cdm-block-margin-group" id="cdmMobileBlockMarginGroup">
 <label class="cdm-label">Внешние отступы блока (px) <i class="ph ph-question cdm-margin-help-icon" style="font-size:14px; vertical-align:middle; cursor:pointer; margin-left:4px;"></i></label>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
 <div><input type="number" id="cdmMobileBlockMarginTop" class="cdm-input" value="0" min="0" max="120" style="width:100%;"> <span class="cdm-mini-label">Сверху</span></div>
@@ -1193,9 +1192,13 @@ font-weight: 400;
 .cdm-toggle-input:checked + .cdm-toggle-track { background: #4DB5FF; }
 .cdm-toggle-input:checked + .cdm-toggle-track .cdm-toggle-thumb { transform: translateX(16px); }
 .cdm-toggle-input:focus-visible + .cdm-toggle-track { outline: 2px solid #4DB5FF; outline-offset: 2px; }
-.cdm-toggle-text { font-size: 14px; font-weight: 300; letter-spacing: -0.5px; color: #333; }
+.cdm-toggle-text { font-size: 13.5px; font-weight: 300; letter-spacing: -0.5px; color: #333; }
 /* Ползунок высоты неактивен, когда включён режим «на всю высоту экрана». */
 .cdm-range-wrapper.cdm-range-off { opacity: 0.45; pointer-events: none; }
+/* [02.12.2026] «Использовать блок как первый экран»: внешние отступы блока
+   в этом разделе неактивны — отступ мешал бы блоку встать от верха экрана. */
+.cdm-block-margin-group.cdm-margin-off { opacity: 0.45; }
+.cdm-block-margin-group.cdm-margin-off .cdm-input { pointer-events: none; cursor: default; }
 .cdm-master.dark-theme .cdm-toggle-track { background: #555; }
 .cdm-master.dark-theme .cdm-toggle-input:checked + .cdm-toggle-track { background: #4DB5FF; }
 .cdm-master.dark-theme .cdm-toggle-text { color: #e0e0e0; }
@@ -2249,6 +2252,11 @@ desktopHeightVal.text(desktopFullHeight.is(':checked') ? '100' : desktopHeight.v
 $('#desktopHeightUnit').text(desktopFullHeight.is(':checked') ? 'vh' : 'px');
 $('#desktopHeightWrap').toggleClass('cdm-range-off', desktopFullHeight.is(':checked'));
 desktopHeight.prop('disabled', desktopFullHeight.is(':checked'));
+/* [02.12.2026] «Использовать блок как первый экран»: внешние отступы блока
+   в этом разделе блокируются, иначе блок не встанет от верха экрана. */
+$('#cdmDesktopBlockMarginGroup').toggleClass('cdm-margin-off', desktopFullHeight.is(':checked'));
+desktopBlockMarginTop.prop('disabled', desktopFullHeight.is(':checked'));
+desktopBlockMarginBottom.prop('disabled', desktopFullHeight.is(':checked'));
 desktopTitleSizeVal.text(desktopTitleSize.val());
 desktopTextSizeVal.text(desktopTextSize.val());
 desktopTitleLineHeightVal.text(Math.round(parseFloat(desktopTitleLineHeight.val()) * 100) / 100);
@@ -2264,6 +2272,10 @@ mobileHeightVal.text(mobileFullHeight.is(':checked') ? '100' : mobileHeight.val(
 $('#mobileHeightUnit').text(mobileFullHeight.is(':checked') ? 'svh' : 'px');
 $('#mobileHeightWrap').toggleClass('cdm-range-off', mobileFullHeight.is(':checked'));
 mobileHeight.prop('disabled', mobileFullHeight.is(':checked'));
+/* [02.12.2026] То же для мобильного раздела: отступы блока неактивны. */
+$('#cdmMobileBlockMarginGroup').toggleClass('cdm-margin-off', mobileFullHeight.is(':checked'));
+mobileBlockMarginTop.prop('disabled', mobileFullHeight.is(':checked'));
+mobileBlockMarginBottom.prop('disabled', mobileFullHeight.is(':checked'));
 mobileTitleSizeVal.text(mobileTitleSize.val());
 mobileTextSizeVal.text(mobileTextSize.val());
 mobileTitleLineHeightVal.text(Math.round(parseFloat(mobileTitleLineHeight.val()) * 100) / 100);
@@ -2495,9 +2507,13 @@ this.style.setProperty('--cdm-pv-dl', ((idx * delayStep) - (totalSec * 0.1)) + '
 
 /* [21.11.2026] Внешние отступы блока в превью — только через style, разметку
    не трогаем (пересборки DOM нет). В мобильном режиме повторяем живое правило
-   узких экранов: сверху max(8%, выбранное значение). */
-var pvMarginTop = cdmBlockMarginVal(useMobile ? mobileBlockMarginTop : desktopBlockMarginTop);
-var pvMarginBottom = cdmBlockMarginVal(useMobile ? mobileBlockMarginBottom : desktopBlockMarginBottom);
+   узких экранов: сверху max(8%, выбранное значение).
+   [02.12.2026] В режиме «Использовать блок как первый экран» отступы не
+   действуют (настройка заблокирована) — берём 0. */
+var pvMarginTop = (useMobile ? mobileFullHeight.is(':checked') : desktopFullHeight.is(':checked'))
+    ? 0 : cdmBlockMarginVal(useMobile ? mobileBlockMarginTop : desktopBlockMarginTop);
+var pvMarginBottom = (useMobile ? mobileFullHeight.is(':checked') : desktopFullHeight.is(':checked'))
+    ? 0 : cdmBlockMarginVal(useMobile ? mobileBlockMarginBottom : desktopBlockMarginBottom);
 container.find('.cdm-slider-preview').each(function() {
 this.style.marginTop = useMobile ? ('max(8%, ' + pvMarginTop + 'px)') : (pvMarginTop + 'px');
 this.style.marginBottom = pvMarginBottom + 'px';
@@ -2753,8 +2769,11 @@ var deskPanelPB = desktopPanelPaddingBottom.val();
 var deskPanelPL = desktopPanelPaddingLeft.val();
 var deskPanelBottom = desktopPanelBottom.val();
 var deskPanelRadius = desktopPanelRadius.val();
-var deskBlockMT = cdmBlockMarginVal(desktopBlockMarginTop);
-var deskBlockMB = cdmBlockMarginVal(desktopBlockMarginBottom);
+/* [02.12.2026] В режиме «Использовать блок как первый экран» внешние отступы
+   блока не действуют: в код уходит 0 (значения полей сохраняются, чтобы
+   вернулись при выключении режима). */
+var deskBlockMT = desktopFullHeight.is(':checked') ? 0 : cdmBlockMarginVal(desktopBlockMarginTop);
+var deskBlockMB = desktopFullHeight.is(':checked') ? 0 : cdmBlockMarginVal(desktopBlockMarginBottom);
 var borderRgba = hexToRgba(borderColor, borderOpacity.val());
 
 var mobH = mobileHeight.val();
@@ -2777,8 +2796,8 @@ var mobPanelPB = mobilePanelPaddingBottom.val();
 var mobPanelPL = mobilePanelPaddingLeft.val();
 var mobPanelBottom = mobilePanelBottom.val();
 var mobPanelRadius = mobilePanelRadius.val();
-var mobBlockMT = cdmBlockMarginVal(mobileBlockMarginTop);
-var mobBlockMB = cdmBlockMarginVal(mobileBlockMarginBottom);
+var mobBlockMT = mobileFullHeight.is(':checked') ? 0 : cdmBlockMarginVal(mobileBlockMarginTop);
+var mobBlockMB = mobileFullHeight.is(':checked') ? 0 : cdmBlockMarginVal(mobileBlockMarginBottom);
 
 var panelPadding = deskPanelPT + 'px ' + deskPanelPR + 'px ' + deskPanelPB + 'px ' + deskPanelPL + 'px';
 var panelMargin = '0 ' + deskPanelMR + 'px ' + deskPanelMB + 'px ' + deskPanelML + 'px';

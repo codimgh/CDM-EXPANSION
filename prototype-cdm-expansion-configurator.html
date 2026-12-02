@@ -2803,7 +2803,7 @@ var wideScript = wideMax ? '<script>\n(function(){try{var el=document.querySelec
    Скрипт измеряет фактические отступы (тема/страница могут отличаться) и
    ставит переменные --cdm-pull-l/-r/-t; верхний pull учитывается, только
    если перед блоком нет видимого контента. */
-var fullBleedScript = mobFullH ? '<script>\n' +
+var fullBleedScript = (mobFullH || deskFullH) ? '<script>\n' +
 '(function(){try{' +
 'var el=document.querySelector(".cdm-' + suffix + '-1");if(!el)return;' +
 'var set=function(n,v){el.style.setProperty(n,v);};' +
@@ -2870,8 +2870,12 @@ blockMaxW +
 'background: #fff;\n' +
 blockMargin +
 /* [21.11.2026] Внешние отступы блока. Стоят ПОСЛЕ blockMargin: иначе
-   margin: 0 auto обнулил бы верхний и нижний отступы. */
-'margin-top: var(--cdm-' + suffix + '-28);\n' +
+   margin: 0 auto обнулил бы верхний и нижний отступы.
+   [02.12.2026] В режиме полной высоты верхний отступ страницы компенсируется
+   (--cdm-pull-t), чтобы блок начинался от верха. */
+(deskFullH
+  ? 'margin-top: calc(var(--cdm-' + suffix + '-28) - var(--cdm-pull-t, 0px));\n'
+  : 'margin-top: var(--cdm-' + suffix + '-28);\n') +
 'margin-bottom: var(--cdm-' + suffix + '-29);\n' +
 'border-radius: var(--cdm-' + suffix + '-14);\n' +
 'border: var(--cdm-' + suffix + '-16) solid var(--cdm-' + suffix + '-17);\n' +

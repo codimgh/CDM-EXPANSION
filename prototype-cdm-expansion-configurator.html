@@ -3252,6 +3252,153 @@ $(document).on('input', 'input[type="range"]', function () {
 if ($(this).closest('.cdm-controls-inner').length) cdmPlaySliderSound();
 });
 
+// [03.12.2026, задача №47] Звуки элементов интерфейса генератора (Web Audio).
+// Карта утверждена владельцем 03.12.2026, демо — РАЗВЕДКА\ui-sounds-full.html.
+// Уже озвучены: 29 ползунков (mp3, задача №45) и 8 иконок «?». Здесь — кнопки
+// ширины, «Смотреть в полном размере», палитры, «Свой цвет», селекты,
+// переключатель «первого экрана», слайды и числовые поля (только change).
+var cdmUiAudio = null;
+var cdmUiLastAt = {};
+
+function cdmUiContext() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!cdmUiAudio) cdmUiAudio = new AC();
+    if (cdmUiAudio.state === 'suspended') cdmUiAudio.resume();
+    return cdmUiAudio;
+  } catch (e) { return null; }
+}
+
+function cdmUiTone(ctx, out, freq, start, dur, type, peak) {
+  var t0 = ctx.currentTime + start;
+  var o = ctx.createOscillator();
+  var g = ctx.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak || 0.2, t0 + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(out);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+
+function cdmUiNoise(ctx, out, seconds, filterType, freq, q, peak, dur) {
+  var len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+  var b = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = b.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  var src = ctx.createBufferSource();
+  src.buffer = b;
+  var f = ctx.createBiquadFilter();
+  f.type = filterType;
+  f.frequency.value = freq;
+  if (q) f.Q.value = q;
+  var g = ctx.createGain();
+  var t0 = ctx.currentTime;
+  g.gain.setValueAtTime(peak, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(out);
+  src.start(t0);
+}
+
+function cdmUiSweep(ctx, out, from, to, dur, peak) {
+  var t0 = ctx.currentTime;
+  var o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(from, t0);
+  o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.02);
+  o.connect(g); g.connect(out);
+  o.start(t0); o.stop(t0 + dur + 0.04);
+}
+
+function cdmUiSound(key) {
+  var nowMs = Date.now();
+  if (key === 'tick' || key === 'tickOpen' || key === 'clickDry' || key === 'clickSoft') {
+    if (nowMs - (cdmUiLastAt[key] || 0) < 55) return;
+  }
+  cdmUiLastAt[key] = nowMs;
+  var ctx = cdmUiContext();
+  if (!ctx) return;
+  var master = ctx.createGain();
+  master.gain.value = 0.55;
+  master.connect(ctx.destination);
+  try {
+    if (key === 'clickDry') {
+      cdmUiNoise(ctx, master, 0.02, 'bandpass', 2500, 1.2, 0.5, 0.03);
+    } else if (key === 'clickSoft') {
+      cdmUiTone(ctx, master, 880, 0, 0.05, 'sine', 0.2);
+      cdmUiTone(ctx, master, 1320, 0, 0.035, 'sine', 0.11);
+    } else if (key === 'clickDrop') {
+      cdmUiSweep(ctx, master, 900, 500, 0.045, 0.26);
+    } else if (key === 'tick') {
+      cdmUiNoise(ctx, master, 0.008, 'highpass', 4200, 0, 0.3, 0.012);
+    } else if (key === 'tickOpen') {
+      cdmUiNoise(ctx, master, 0.012, 'bandpass', 1800, 2, 0.22, 0.02);
+    } else if (key === 'pop') {
+      cdmUiSweep(ctx, master, 520, 170, 0.07, 0.38);
+    } else if (key === 'toggleOn') {
+      cdmUiTone(ctx, master, 660, 0, 0.05, 'sine', 0.2);
+      cdmUiTone(ctx, master, 990, 0.06, 0.06, 'sine', 0.18);
+    } else if (key === 'toggleOff') {
+      cdmUiTone(ctx, master, 990, 0, 0.05, 'sine', 0.18);
+      cdmUiTone(ctx, master, 660, 0.06, 0.06, 'sine', 0.2);
+    } else if (key === 'success') {
+      cdmUiTone(ctx, master, 523.25, 0, 0.08, 'triangle', 0.18);
+      cdmUiTone(ctx, master, 659.25, 0.07, 0.08, 'triangle', 0.16);
+      cdmUiTone(ctx, master, 783.99, 0.14, 0.1, 'triangle', 0.14);
+    } else if (key === 'warning') {
+      [0, 0.22].forEach(function (s) {
+        cdmUiTone(ctx, master, 220, s, 0.18, 'triangle', 0.2);
+        cdmUiTone(ctx, master, 207, s, 0.18, 'triangle', 0.11);
+      });
+    } else if (key === 'cancel') {
+      cdmUiSweep(ctx, master, 520, 380, 0.04, 0.18);
+    }
+  } catch (err) {}
+}
+
+function cdmUiSoundFor(target) {
+  if (!target || target.nodeType !== 1 || !target.closest) return null;
+  if (target.closest('.cdm-delete-slide-btn')) return 'warning';
+  if (target.closest('.cdm-slide-reorder-icon')) return 'tick';
+  if (target.closest('#cdmAddSlideBtn')) return 'pop';
+  if (target.closest('#cdmRealSizeBtn')) return 'clickDry';
+  if (target.closest('.cdm-width-btn')) return 'clickDry';
+  if (target.closest('#cdmCustomColorConfirm')) return 'clickDrop';
+  if (target.closest('#cdmCustomColorCancel')) return 'cancel';
+  if (target.closest('#cdmCopyColorBtn')) return 'success';
+  if (target.closest('.cdm-color-swatch')) return 'tick';
+  if (target.closest('.cdm-custom-color-row')) return 'clickSoft';
+  if (target.closest('.cdm-select-option')) return 'clickSoft';
+  if (target.closest('.cdm-select-trigger')) return 'tickOpen';
+  if (target.closest('.cdm-slide-card-header')) return 'clickSoft';
+  return null;
+}
+
+// capture-фаза: обработчики элементов зовут stopPropagation (слайды, палитры),
+// всплытие до document не доходит — capture срабатывает раньше них.
+document.addEventListener('click', function (e) {
+  var key = cdmUiSoundFor(e.target);
+  if (key) cdmUiSound(key);
+}, true);
+
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (!t || t.nodeType !== 1) return;
+  if (t.id === 'cdmDesktopFullHeight' || t.id === 'cdmMobileFullHeight') {
+    cdmUiSound(t.checked ? 'toggleOn' : 'toggleOff');
+    return;
+  }
+  if (t.tagName === 'INPUT' && t.type === 'number' && t.closest('.cdm-controls-inner')) {
+    cdmUiSound('tick');
+  }
+}, true);
+
 function applySettings(s) {
 if (!s) return;
 if (s.sliderRadius !== undefined) sliderRadius.val(s.sliderRadius);
